@@ -1,0 +1,8 @@
+/release/
+*.exe
+*.pdb
+*.log
+.env
+auth.json
+*.local.json
+.vs/
