@@ -1,6 +1,6 @@
 # 从本地项目到 GitHub Release
 
-首发采用 **GitHub 源码仓库 + Windows 便携 ZIP**。当前包是独立双徽标组件。原安装目录里的第三方主面板、代理启动器、静音辅助程序和个人运行数据均不在包内。
+同一仓库维护两份 Windows 便携包。`v1.1.0` 是青黄通知区双徽标，`v2.0.0` 是 Windows 10 x64 任务栏竖排版。每个版本有自己的 ZIP、快速上手说明和 SHA-256。原安装目录里的第三方主面板和个人运行数据不参与打包。
 
 ## 1. 确定仓库身份和授权
 
@@ -14,7 +14,8 @@
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Check
-Get-ChildItem .\release
+Get-ChildItem .\release\v1.1.0
+Get-ChildItem .\release\v2.0.0
 ```
 
 构建脚本生成便携 ZIP 和 `SHA256SUMS.txt`。如果根目录包含许可证，构建也会将它放入 ZIP。首次安装验收最好在另一台 Windows 电脑或干净的 Windows 虚拟机完成。先装好并登录 Codex，再验证显示、手动刷新、退出和重新运行。如果同一台电脑已运行旧版徽标，先正常退出旧版再点新版，以免单实例保护拦住试用。
@@ -34,7 +35,7 @@ git add -- README.md CHANGELOG.md .gitignore build.ps1 src assets docs
 git diff --cached --name-only
 git diff --cached --check
 git diff --cached --stat
-git commit -m "Prepare Codex Quota Badges v1.0.0"
+git commit -m "Package the tray and stacked editions"
 git remote add origin https://github.com/YOUR-PUBLIC-OWNER/codex-quota-badges.git
 git push -u origin main
 ```
@@ -44,8 +45,8 @@ git push -u origin main
 ## 4. 建 Release 草稿并发布
 
 1. 在 GitHub 仓库打开 **Releases → Draft a new release**。
-2. 新建标签 `v1.0.0`，目标为已审查的 `main` 提交。标题可用 **Codex Quota Badges v1.0.0**。
-3. 用 `CHANGELOG.md` 里的三项内容填写介绍，并说明当前二进制未签名。上传 `release/CodexQuotaBadges-v1.0.0-windows.zip` 和 `release/SHA256SUMS.txt`，先保存草稿。
+2. 分别建 `v1.1.0` 和 `v2.0.0` 两个草稿。若同一次提交已包含两种构建，两枚标签可以选同一个提交。标题分别用 **Codex Quota Badges v1.1.0 · 双徽标** 和 **Codex Quota Badges v2.0.0 · 任务栏竖排**。
+3. 从相应版本目录上传 ZIP 和 `SHA256SUMS.txt`。正文用 `CHANGELOG.md` 的对应段落，补充系统要求和 EXE 未签名的说明。
 4. 从草稿下载 ZIP，重新算 SHA-256，并与附件值对照。确认 ZIP 只包含 EXE、快速上手说明，以及已添加时的 LICENSE。最后再点 **Publish release**。
 
 [GitHub 官方 Release 指南](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) · [GitHub 邮箱隐私设置](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
@@ -54,4 +55,4 @@ git push -u origin main
 
 用退出 GitHub 的窗口打开仓库和 Release，验证封面、下载和校验文件都可访问。在 Issues 接收故障报告时，只需 Windows 版本、应用版本及复现步骤。请用户隐去账号、额度、日志中的个人路径和访问令牌。
 
-后续发版时同步修改 `build.ps1` 的版本、源码里的程序集版本和 `CHANGELOG.md`，重新构建并使用新标签发布。发布资产的 ZIP 校验值跟随每次构建重新生成。
+继续维护任一版时，同步更新 `build.ps1`、源码中的对应程序集版本、快速上手示例和 `CHANGELOG.md`，再重新构建并使用新标签发布。

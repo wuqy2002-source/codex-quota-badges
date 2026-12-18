@@ -1,4 +1,8 @@
-param([switch]$Check)
+param(
+    [ValidateSet('all', '1.1.0', '2.0.0')]
+    [string]$Version = 'all',
+    [switch]$Check
+)
 
 $ErrorActionPreference = 'Stop'
 $compiler = Join-Path ([Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory()) 'csc.exe'
@@ -9,31 +13,43 @@ if (!(Test-Path -LiteralPath $compiler)) {
     throw 'The .NET Framework C# compiler is required. Use Windows 10 or 11 with .NET Framework 4.x.'
 }
 
-$version = '1.0.0'
-$releaseDir = Join-Path $PSScriptRoot 'release'
-$stage = Join-Path $releaseDir "CodexQuotaBadges-v$version"
-$binary = Join-Path $stage 'CodexQuotaBadges.exe'
-$archive = Join-Path $releaseDir "CodexQuotaBadges-v$version-windows.zip"
-New-Item -ItemType Directory -Path $stage -Force | Out-Null
-
-& $compiler /nologo /warnaserror+ /target:winexe /platform:anycpu /optimize+ /debug- "/out:$binary" /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll (Join-Path $PSScriptRoot 'src\CodexQuotaBadges.cs')
-if ($LASTEXITCODE -ne 0) { throw "C# compilation failed with exit code $LASTEXITCODE." }
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'docs\QUICKSTART.md') -Destination $stage
-
-if ($Check) {
-    $probe = Start-Process -FilePath $binary -ArgumentList '--check' -WindowStyle Hidden -Wait -PassThru
-    if ($probe.ExitCode -ne 0) { throw "Codex quota check failed with exit code $($probe.ExitCode)." }
-    Write-Host 'Codex quota check passed. No account details were printed.'
-}
-
-$assets = @($binary, (Join-Path $stage 'QUICKSTART.md'))
+$releaseRoot = Join-Path $PSScriptRoot 'release'
+$manifest = Join-Path $PSScriptRoot 'src\app.manifest'
+$source = Join-Path $PSScriptRoot 'src\CodexQuotaBadges.cs'
 $license = Join-Path $PSScriptRoot 'LICENSE'
-if (Test-Path -LiteralPath $license -PathType Leaf) {
-    $packagedLicense = Join-Path $stage 'LICENSE'
-    Copy-Item -LiteralPath $license -Destination $packagedLicense
-    $assets += $packagedLicense
+$editions = if ($Version -eq 'all') { @('1.1.0', '2.0.0') } else { @($Version) }
+foreach ($edition in $editions) {
+    $releaseDir = Join-Path $releaseRoot "v$edition"
+    $stage = Join-Path $releaseRoot "CodexQuotaBadges-v$edition"
+    $binary = Join-Path $stage 'CodexQuotaBadges.exe'
+    $archive = Join-Path $releaseDir "CodexQuotaBadges-v$edition-windows.zip"
+    New-Item -ItemType Directory -Path $stage, $releaseDir -Force | Out-Null
+
+    $define = @()
+    $guide = 'QUICKSTART.md'
+    if ($edition -eq '2.0.0') {
+        $define = @('/define:STACKED_EDITION')
+        $guide = 'QUICKSTART-STACKED.md'
+    }
+    & $compiler /nologo /warnaserror+ /target:winexe /platform:anycpu /optimize+ /debug- "/out:$binary" "/win32manifest:$manifest" /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll @define $source
+    if ($LASTEXITCODE -ne 0) { throw "v$edition compilation failed with exit code $LASTEXITCODE." }
+    $packagedGuide = Join-Path $stage 'QUICKSTART.md'
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot "docs\$guide") -Destination $packagedGuide
+
+    if ($Check) {
+        $probe = Start-Process -FilePath $binary -ArgumentList '--check' -WindowStyle Hidden -Wait -PassThru
+        if ($probe.ExitCode -ne 0) { throw "v$edition quota check failed with exit code $($probe.ExitCode)." }
+        Write-Host "v$edition quota check passed. No account details were printed."
+    }
+
+    $assets = @($binary, $packagedGuide)
+    if (Test-Path -LiteralPath $license -PathType Leaf) {
+        $packagedLicense = Join-Path $stage 'LICENSE'
+        Copy-Item -LiteralPath $license -Destination $packagedLicense
+        $assets += $packagedLicense
+    }
+    Compress-Archive -LiteralPath $assets -DestinationPath $archive -Force
+    $sha = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+    "$sha  $([IO.Path]::GetFileName($archive))" | Set-Content -LiteralPath (Join-Path $releaseDir 'SHA256SUMS.txt') -Encoding ascii
+    Write-Host "Release ZIP $archive"
 }
-Compress-Archive -LiteralPath $assets -DestinationPath $archive -Force
-$sha = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-"$sha  $([IO.Path]::GetFileName($archive))" | Set-Content -LiteralPath (Join-Path $releaseDir 'SHA256SUMS.txt') -Encoding ascii
-Write-Host "Release ZIP $archive"
