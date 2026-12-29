@@ -421,14 +421,20 @@ internal sealed class StackedTaskbarBand : NativeWindow, IDisposable
         base.WndProc(ref message);
     }
 
-    private bool RenderLayer()
+    // The preview uses the same text rendering as the taskbar, with fixed demo values.
+    internal static Bitmap Preview()
     {
-        if (bounds.Width < 16 || bounds.Height < 16) return false;
+        return Paint(new Rectangle(0, 0, 88, 46), new[] { "5h 72%", "7d 41%" }, null, false, false);
+    }
+
+    private static Bitmap Paint(Rectangle bounds, string[] labels, Bitmap appIcon, bool lightTaskbar, bool stale)
+    {
         int fontPixels = Math.Max(12, (int)Math.Round(bounds.Height * 0.37));
-        using (var surface = new Bitmap(bounds.Width, bounds.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb))
+        var surface = new Bitmap(bounds.Width, bounds.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+        try
         {
             using (var graphics = Graphics.FromImage(surface))
-            using (var text = new SolidBrush(lightTaskbar ? Color.FromArgb(22, 24, 28) : (stale ? Color.LightGray : Color.White)))
+            using (var text = new SolidBrush(lightTaskbar ? (stale ? Color.DimGray : Color.FromArgb(22, 24, 28)) : (stale ? Color.LightGray : Color.White)))
             using (var valueFont = new Font("Segoe UI", fontPixels, FontStyle.Bold, GraphicsUnit.Pixel))
             using (var format = new StringFormat(StringFormat.GenericTypographic) { LineAlignment = StringAlignment.Center })
             {
@@ -454,6 +460,20 @@ internal sealed class StackedTaskbarBand : NativeWindow, IDisposable
                     graphics.DrawString(labels[i], valueFont, text,
                         new RectangleF(textX, rowHeight * i, bounds.Width - textX - 2, rowHeight), format);
             }
+            return surface;
+        }
+        catch
+        {
+            surface.Dispose();
+            throw;
+        }
+    }
+
+    private bool RenderLayer()
+    {
+        if (bounds.Width < 16 || bounds.Height < 16) return false;
+        using (var surface = Paint(bounds, labels, appIcon, lightTaskbar, stale))
+        {
             IntPtr dc = CreateCompatibleDC(IntPtr.Zero);
             if (dc == IntPtr.Zero) return false;
             IntPtr bitmap = IntPtr.Zero, previous = IntPtr.Zero;
@@ -729,6 +749,12 @@ internal sealed class QuotaTray : NativeWindow, IDisposable
         }
         if (args.Length == 2 && args[0] == "--preview")
         {
+            if (Edition.Stacked)
+            {
+                using (var sample = StackedTaskbarBand.Preview())
+                    sample.Save(args[1], System.Drawing.Imaging.ImageFormat.Png);
+                return 0;
+            }
             using (var preview = new Bitmap(38, 16))
             using (var graphics = Graphics.FromImage(preview))
             using (var shortWindow = Render(72, false, false))

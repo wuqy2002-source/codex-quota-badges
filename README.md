@@ -1,36 +1,58 @@
-# Codex Quota Badges
+![Codex Quota Badges · v2.0.0 · Enlarged taskbar illustration with sample values](assets/cover.png)
 
-![Codex Quota Badges 产品预览，画面使用模拟额度](assets/cover.png)
+<p align="center">
+  <strong>See how much Codex quota you have left without leaving your editor.</strong><br>
+  <a href="docs/README.zh-CN.md">简体中文</a> &nbsp; · &nbsp;
+  <a href="https://github.com/wuqy2002-source/codex-quota-badges/releases">All releases</a> &nbsp; · &nbsp;
+  <a href="CHANGELOG.md">Changelog</a> &nbsp; · &nbsp;
+  <a href="docs/INTERNALS.md">How it works</a>
+</p>
 
-**在 Windows 任务栏查看 Codex 的 5 小时和 7 天剩余额度。** 选择一个便携版本，解压后直接运行。
+## Choose your Windows build
 
-| 版本 | 显示方式 | 系统 |
+| | **Stacked** · v2.0.0 | **Twin badges** · v1.1.0 |
 | --- | --- | --- |
-| **v1.1.0 · 双徽标** | 通知区域显示青色 `5h` 和琥珀色 `7d` | Windows 10 / 11 |
-| **v2.0.0 · 任务栏竖排** | 透明底，左侧图标，右侧上下两行额度 | Windows 10 x64 |
+| Where | Two lines inside the taskbar | Two icons in the notification area |
+| Windows | **10 x64** · classic horizontal taskbar | **10 or 11** |
+| Download | [**↓ Stacked ZIP**](https://github.com/wuqy2002-source/codex-quota-badges/releases/download/v2.0.0/CodexQuotaBadges-v2.0.0-windows.zip) · [SHA-256](https://github.com/wuqy2002-source/codex-quota-badges/releases/download/v2.0.0/SHA256SUMS.txt) | [**↓ Tray ZIP**](https://github.com/wuqy2002-source/codex-quota-badges/releases/download/v1.1.0/CodexQuotaBadges-v1.1.0-windows.zip) · [SHA-256](https://github.com/wuqy2002-source/codex-quota-badges/releases/download/v1.1.0/SHA256SUMS.txt) |
 
-## 开始使用
+**On Windows 11?** Choose the tray ZIP. The newer layout requires the classic Windows 10 taskbar. Only one edition runs at a time.
 
-1. 在 Windows 10 或 11 上安装并登录 Codex。此工具使用桌面版自带的 Codex CLI，也支持能从 PATH 找到的 `codex.exe`。
-2. 从仓库的 **Releases** 下载 Windows ZIP，解压后双击 `CodexQuotaBadges.exe`。免安装，无需管理员权限。
-3. 在任务栏右侧查看 `5h` 和 `7d`。若 v1.1.0 徽标被折叠，点击 **˄**，再把两个徽标拖到可见区域。
+## Get started
 
-数字表示**剩余百分比**。显示 `--` 时，对应额度窗口暂时不可用。连接中断后，上次成功读取的数字会变灰，悬浮可见 **last known**。右键可刷新或退出。
+1. Sign in to Codex on this PC. The utility needs a local `codex.exe` from the desktop app or your PATH.
+2. Exit any previous copy. Extract the ZIP to a folder you want to keep.
+3. Run **CodexQuotaBadges.exe** as your regular Windows user. No separate login or installer.
 
-## 工作方式
+![Demo output from the two Windows builds, enlarged for comparison](assets/editions.png)
 
-程序通过本地 Codex CLI 启动 app-server，并请求账号额度。沿用本机已有的 Codex 登录状态。工具自身不读取或分发登录文件，也不会把额度写入日志；Codex 正常联网以查询账号额度。如果 Windows 当前用户启用了单地址的本地代理，程序会把该代理传给它启动的 Codex 子进程。
+The numbers show **remaining** quota. With the sample values above, 72% remains in the five-hour window and 41% in the seven-day window. The two windows refresh independently of each other on the service. The utility checks about once a minute.
 
-Codex Quota Badges 是独立的社区工具。两个发布包各自包含对应的 EXE 和快速上手说明。竖排版从已安装的 ChatGPT 读取系统图标资源。原来的 Codex Usage 主面板由单独的 [Codex Usage Monitor 项目](https://github.com/upstream-ray/codex-usage-monitor) 提供。
+- **Click** the stacked readout to refresh. **Right-click** for Refresh quota or Exit.
+- **`--`** means that window is unavailable. A dimmed value is the last successful reading after a failed refresh.
+- **Switch editions** by exiting the first copy before launching the other. Both ZIPs contain an EXE with the same name. Keep them in separate folders.
 
-## 从源码构建
+[Stacked setup & troubleshooting](docs/QUICKSTART-STACKED.md) · [Tray setup](docs/QUICKSTART.md)
 
-在 Windows PowerShell 中进入项目目录，运行：
+## What runs on your PC
+
+The app starts a local Codex CLI child process and requests rate limits over standard input/output. Codex uses its existing sign-in and network connection. The app has no separate analytics service and does not write a quota history.
+
+The stacked build reserves space through Windows Explorer's classic taskbar control. This uses cross-process Windows APIs. The binaries are **unsigned**. Review the [integration details](docs/INTERNALS.md) and verify downloads or build locally.
+
+<details>
+<summary><strong>Build and test on Windows</strong></summary>
+
+Use Windows PowerShell with the .NET Framework 4.x compiler. From the repository root:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+.\build.ps1 -Version 2.0.0
+.\tests\Smoke.ps1
 ```
 
-默认构建两个版本，ZIP 和校验文件分别输出到 `release/v1.1.0/` 与 `release/v2.0.0/`。也可用 `-Version 1.1.0` 或 `-Version 2.0.0` 单独构建。追加 `-Check` 可验证本机额度读取。
+The ZIP and checksum go to `release/v2.0.0/`. The smoke test checks the archive and renders sample values offline. Add `-Check` to the build command for a live quota check with the current Codex login. See [contributing](CONTRIBUTING.md) for the release checklist.
+</details>
 
-[双徽标上手](docs/QUICKSTART.md) · [竖排上手](docs/QUICKSTART-STACKED.md) · [GitHub 发布全流程](docs/PUBLISH.md)
+---
+
+Independent community utility. Not affiliated with or endorsed by OpenAI. The optional taskbar icon comes from a locally installed application. The [Codex Usage Monitor](https://github.com/upstream-ray/codex-usage-monitor) dashboard is a separate project.

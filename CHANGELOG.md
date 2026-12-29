@@ -1,18 +1,17 @@
-# 更新记录
+# Changelog
 
-## v2.0.0
+## [v2.0.0](https://github.com/wuqy2002-source/codex-quota-badges/releases/tag/v2.0.0) · Stacked
 
-- 在 Windows 10 x64 原生任务栏中显示两行额度，上方 `5h`、下方 `7d`。
-- 使用透明底色和粗体文字。从本机已安装的 ChatGPT 读取对应主题的图标。
-- 双击即启用竖排布局，右键额度文字可刷新或退出。
+- **Windows 10 x64** gains a two-line readout inside the classic taskbar. The background is transparent and the icon is optional.
+- Click to refresh or right-click to exit. Last known readings dim when a refresh fails.
+- Preview the stacked layout with synthetic percentages via `--preview sample.png`.
 
-## v1.1.0
+**Migration** · Exit the tray edition before starting this version. Keep [v1.1.0](https://github.com/wuqy2002-source/codex-quota-badges/releases/tag/v1.1.0) on Windows 11. Both versions use the same EXE name.
 
-- 用青色 `5h` 和琥珀色 `7d` 徽标区分两个额度窗口。
-- 按 Windows 的小图标尺寸绘制数字。悬停可看完整百分比，点击可在后台刷新。
+## v1.1.0 · Twin badges
 
-## v1.0.0
+Cyan 5h and amber 7d notification icons, pixel-aligned numbers and a full readout on hover.
 
-- 提供 Windows 通知区域的 5 小时和 7 天剩余额度双徽标。
-- 支持周期刷新、手动刷新和退出，标记暂时无法更新的旧数据。
-- 提供便携 ZIP、SHA-256 校验、源码构建和模拟数据预览。
+## v1.0.0 · Initial release
+
+Five-hour and weekly quota indicators with periodic refresh, last-known state, portable ZIP and SHA-256 checksum.

@@ -2,7 +2,12 @@
 *.exe
 *.pdb
 *.log
+*.zip
 .env
+.env.*
 auth.json
 *.local.json
 .vs/
+*.user
+Thumbs.db
+Desktop.ini

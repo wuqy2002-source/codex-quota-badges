@@ -1,58 +1,36 @@
-# 从本地项目到 GitHub Release
+# 发布维护指南 · v2.0.0
 
-同一仓库维护两份 Windows 便携包。`v1.1.0` 是青黄通知区双徽标，`v2.0.0` 是 Windows 10 x64 任务栏竖排版。每个版本有自己的 ZIP、快速上手说明和 SHA-256。原安装目录里的第三方主面板和个人运行数据不参与打包。
+本次从现有 main 分支发布竖排版。保留 v1.1.0 标签和双徽标附件。已有公开仓库无需新建、改名或更改可见性。
 
-## 1. 确定仓库身份和授权
+## 1　构建与检查
 
-- 用你愿意公开的 GitHub 账号或组织创建仓库。GitHub 会展示仓库名、发布账号、提交署名和时间。先在 GitHub 的 **Settings → Emails** 中打开邮箱隐私保护，复制 GitHub 提供的 `noreply` 邮箱。
-- 确认你有权发布 `src/CodexQuotaBadges.cs`，并选择对使用者授予的许可证。该项目暂未替你授予许可证。如决定开源，在 GitHub 创建仓库时或首次提交时添加你选定的许可证，并在打包前把相同文本置于项目根目录。若以后并入其他项目的代码、二进制或素材，先审查并保留其许可证和署名。
-- 应用名称、描述和预览已经使用通用品牌与模拟数据。公开仓库路径和发布说明也使用你认可的公开称呼。
-
-## 2. 本机重建和试用
-
-从项目根目录执行：
+从源码重建时，在仓库根目录的 Windows PowerShell 中执行以下命令。若已持有测试通过的 ZIP 与同批校验文件，可直接使用。
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Check
-Get-ChildItem .\release\v1.1.0
-Get-ChildItem .\release\v2.0.0
+.\build.ps1 -Version 2.0.0 -Check
+.\tests\Smoke.ps1 -Version 2.0.0
 ```
 
-构建脚本生成便携 ZIP 和 `SHA256SUMS.txt`。如果根目录包含许可证，构建也会将它放入 ZIP。首次安装验收最好在另一台 Windows 电脑或干净的 Windows 虚拟机完成。先装好并登录 Codex，再验证显示、手动刷新、退出和重新运行。如果同一台电脑已运行旧版徽标，先正常退出旧版再点新版，以免单实例保护拦住试用。
+每次重新构建后重新核对同一目录下的两个附件。真实桌面验收需在 Windows 10 x64 经典任务栏中单独运行，检查两行是否清晰、刷新与退出是否正常。离线预览和在线额度检查不测试任务栏挂载。
 
-本次 EXE 未签名，部分电脑可能显示 Microsoft Defender SmartScreen 提示。发布说明中应如实标注。保持系统保护开启，采用可信发布来源和 SHA-256 核验。如果你已有代码签名证书，先签名，再用签名后的 EXE 制作 ZIP 和重新计算校验值。
+## 2　GitHub Desktop
 
-## 3. 初始化 Git 并检查公开内容
+1. **Current repository** 选择 codex-quota-badges，**Current branch** 选择 main。点 **Fetch origin**。若显示 Pull origin，先检查远端提交并同步，遇到冲突不要强推。
+2. 在 **Changes** 核对源码、测试、文档、问题模板与美术资产。排除本机配置、日志、真实账号截图、编译目录、ZIP 和 EXE。核对仓库的提交署名及 GitHub noreply 邮箱。
+3. **Summary** 填 `Release v2.0.0 — Stacked quota for the Windows 10 taskbar`。点 **Commit to main** → **Push origin**。在 **History** 核对提交，再点 **View on GitHub**。
 
-在 GitHub 新建空仓库 `codex-quota-badges`。本地执行：
+## 3　GitHub Release
 
-```powershell
-git init -b main
-git config --local user.name "你的公开署名"
-git config --local user.email "GitHub 提供的 noreply 邮箱"
-git add -- README.md CHANGELOG.md .gitignore build.ps1 src assets docs
-# 已选定并添加 LICENSE 时，再执行 git add -- LICENSE
-git diff --cached --name-only
-git diff --cached --check
-git diff --cached --stat
-git commit -m "Package the tray and stacked editions"
-git remote add origin https://github.com/YOUR-PUBLIC-OWNER/codex-quota-badges.git
-git push -u origin main
-```
+1. [打开新版本页面](https://github.com/wuqy2002-source/codex-quota-badges/releases/new)。**Select tag** → 输入 `v2.0.0` → **Create new tag**。**Target** 选刚推送的 main 提交。若标签已存在，先确认其目标，勿覆盖旧标签。
+2. **Release title** 填 `Codex Quota Badges v2.0.0 · Stacked for Windows 10`。将 [发布正文](releases/v2.0.0.md) 的 Markdown 源文本粘贴到 **Release notes**。若在网页复制，先点 Raw。不要再点 Generate release notes。
+3. 在 **Attach binaries** 区从 release/v2.0.0/ 拖入 `CodexQuotaBadges-v2.0.0-windows.zip` 和 `SHA256SUMS.txt`，等待两个附件上传完成。发布前新标签的图片和下载链接可能还不能访问。
+4. 核验后，正式版选 **None**，不要勾 Pre-release。若显示 **Set as latest release**，决定将其作为最新版本时勾选。最后点 **Publish release**。仓库公开，发布后公众可直接下载。
 
-提交前核对暂存清单。仅提交项目文件，排除工作机配置、个人截图、账号文件、日志、绝对路径、压缩包和可执行文件。发布 ZIP 单独上传到 Release。上传后在 GitHub 查看该次提交，确认署名和邮件显示符合预期。
+## 4　展示与核验
 
-## 4. 建 Release 草稿并发布
+- 仓库首页 **About** 齿轮中更新 Description 和 Topics。建议标签为 `codex`、`windows`、`taskbar`、`system-tray`、`quota`、`csharp`。
+- **Settings → General → Social preview → Edit → Upload an image** 选择 `assets/social-preview.png`。该操作独立于提交。
+- 用未登录窗口打开 [v2.0.0](https://github.com/wuqy2002-source/codex-quota-badges/releases/tag/v2.0.0)，检查预览图，从 Assets 重新下载两个附件到空目录。运行 `Get-FileHash .\CodexQuotaBadges-v2.0.0-windows.zip -Algorithm SHA256` 并与校验文件和本机留存结果比较。确认旧版入口仍可下载。
+- 项目若尚未声明许可证，发布时不要标注 MIT 或其他未经授权的许可。
 
-1. 在 GitHub 仓库打开 **Releases → Draft a new release**。
-2. 分别建 `v1.1.0` 和 `v2.0.0` 两个草稿。若同一次提交已包含两种构建，两枚标签可以选同一个提交。标题分别用 **Codex Quota Badges v1.1.0 · 双徽标** 和 **Codex Quota Badges v2.0.0 · 任务栏竖排**。
-3. 从相应版本目录上传 ZIP 和 `SHA256SUMS.txt`。正文用 `CHANGELOG.md` 的对应段落，补充系统要求和 EXE 未签名的说明。
-4. 从草稿下载 ZIP，重新算 SHA-256，并与附件值对照。确认 ZIP 只包含 EXE、快速上手说明，以及已添加时的 LICENSE。最后再点 **Publish release**。
-
-[GitHub 官方 Release 指南](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) · [GitHub 邮箱隐私设置](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
-
-## 5. 发布后的验证和更新
-
-用退出 GitHub 的窗口打开仓库和 Release，验证封面、下载和校验文件都可访问。在 Issues 接收故障报告时，只需 Windows 版本、应用版本及复现步骤。请用户隐去账号、额度、日志中的个人路径和访问令牌。
-
-继续维护任一版时，同步更新 `build.ps1`、源码中的对应程序集版本、快速上手示例和 `CHANGELOG.md`，再重新构建并使用新标签发布。
+[GitHub Desktop 提交文档](https://docs.github.com/en/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop) · [GitHub Release 文档](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)

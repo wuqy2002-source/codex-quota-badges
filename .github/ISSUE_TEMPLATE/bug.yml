@@ -1,0 +1,30 @@
+name: Report a problem
+description: Report a display or quota issue without sharing account data.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "This issue is public. Omit account details, real quota values, tokens, local paths and logs. 请勿粘贴登录文件、令牌或完整桌面截图。"
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition / 版本
+      options:
+        - v2.0.0 Stacked
+        - v1.1.0 Twin badges
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version, taskbar position and scaling / 系统、任务栏位置与缩放
+      placeholder: Windows 10 22H2, bottom, 125%
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected result and actual result / 复现步骤、预期与实际结果
+    validations:
+      required: true

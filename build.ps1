@@ -26,12 +26,16 @@ foreach ($edition in $editions) {
     New-Item -ItemType Directory -Path $stage, $releaseDir -Force | Out-Null
 
     $define = @()
+    $icon = Join-Path $PSScriptRoot 'assets\quota.ico'
     $guide = 'QUICKSTART.md'
     if ($edition -eq '2.0.0') {
         $define = @('/define:STACKED_EDITION')
         $guide = 'QUICKSTART-STACKED.md'
     }
-    & $compiler /nologo /warnaserror+ /target:winexe /platform:anycpu /optimize+ /debug- "/out:$binary" "/win32manifest:$manifest" /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll @define $source
+    $versionedManifest = Join-Path $stage 'app.manifest'
+    (Get-Content -LiteralPath $manifest -Raw).Replace('version="1.0.0.0"', ('version="' + $edition + '.0"')) |
+        Set-Content -LiteralPath $versionedManifest -Encoding UTF8
+    & $compiler /nologo /warnaserror+ /target:winexe /platform:anycpu /optimize+ /debug- "/win32icon:$icon" "/out:$binary" "/win32manifest:$versionedManifest" /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll @define $source
     if ($LASTEXITCODE -ne 0) { throw "v$edition compilation failed with exit code $LASTEXITCODE." }
     $packagedGuide = Join-Path $stage 'QUICKSTART.md'
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot "docs\$guide") -Destination $packagedGuide
